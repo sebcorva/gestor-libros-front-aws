@@ -30,7 +30,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependencias
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # Falla si la cobertura de lineas baja del 80% (coverageThresholds en angular.json)
       - name: Tests unitarios con cobertura
