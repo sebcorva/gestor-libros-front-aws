@@ -32,11 +32,11 @@ export class NavbarComponent {
 
   buscar(): void {
     const q = this.busqueda.trim();
-    this.router.navigate(['/'], { queryParams: q ? { q } : {} });
+    void this.router.navigate(['/'], { queryParams: q ? { q } : {} });
   }
 
   salir(): void {
     this.auth.logout();
-    this.router.navigateByUrl('/');
+    void this.router.navigateByUrl('/');
   }
 }

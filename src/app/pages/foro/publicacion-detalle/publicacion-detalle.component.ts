@@ -133,7 +133,7 @@ export class PublicacionDetalleComponent {
         this.eliminando.set(false);
         this.porEliminar.set(null);
         if (objetivo.tipo === 'publicacion') {
-          this.router.navigate(['/'], { queryParams: {} });
+          void this.router.navigate(['/'], { queryParams: {} });
         } else {
           this.comentarios.update(lista => lista.filter(c => c.idComentario !== objetivo.comentario.idComentario));
         }

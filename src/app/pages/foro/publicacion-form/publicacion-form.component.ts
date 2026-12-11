@@ -69,7 +69,7 @@ export class PublicacionFormComponent {
       next: p => {
         // Solo el autor puede editar (ni siquiera el ADMIN)
         if (p.usuarioId !== this.auth.usuario()?.id) {
-          this.router.navigate(['/resenas', id]);
+          void this.router.navigate(['/resenas', id]);
           return;
         }
         this.form.reset({

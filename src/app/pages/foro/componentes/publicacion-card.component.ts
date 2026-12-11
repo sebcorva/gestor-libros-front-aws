@@ -15,16 +15,16 @@ import { TiempoRelativoPipe } from '../../../shared/tiempo-relativo.pipe';
   template: `
     <article class="tarjeta p-3 p-md-4">
       <h2 class="h5 fw-bold mb-3">
-        <a [routerLink]="['/resenas', p().idPublicacion]" class="link-dark text-decoration-none stretched-titulo">
-          Descubriendo “{{ p().titulo }}” de {{ p().autor }}
+        <a [routerLink]="['/resenas', publicacion().idPublicacion]" class="link-dark text-decoration-none stretched-titulo">
+          Descubriendo “{{ publicacion().titulo }}” de {{ publicacion().autor }}
         </a>
       </h2>
 
       <div class="d-flex align-items-center gap-2 mb-2">
-        <app-avatar [nombre]="p().usuarioNombre" [tamano]="34" />
+        <app-avatar [nombre]="publicacion().usuarioNombre" [tamano]="34" />
         <div class="lh-sm flex-grow-1">
-          <div class="fw-semibold">{{ p().usuarioNombre }}</div>
-          <small class="texto-suave">{{ p().fechaPublicacion | tiempoRelativo }}</small>
+          <div class="fw-semibold">{{ publicacion().usuarioNombre }}</div>
+          <small class="texto-suave">{{ publicacion().fechaPublicacion | tiempoRelativo }}</small>
         </div>
         <div class="dropdown">
           <button class="btn btn-sm btn-link text-secondary" type="button" data-bs-toggle="dropdown"
@@ -32,27 +32,27 @@ import { TiempoRelativoPipe } from '../../../shared/tiempo-relativo.pipe';
             <i class="bi bi-three-dots fs-5"></i>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" [routerLink]="['/resenas', p().idPublicacion]"><i class="bi bi-eye me-2"></i>Ver reseña</a></li>
+            <li><a class="dropdown-item" [routerLink]="['/resenas', publicacion().idPublicacion]"><i class="bi bi-eye me-2"></i>Ver reseña</a></li>
             @if (esAutor()) {
-              <li><a class="dropdown-item" [routerLink]="['/resenas', p().idPublicacion, 'editar']"><i class="bi bi-pencil me-2"></i>Editar</a></li>
+              <li><a class="dropdown-item" [routerLink]="['/resenas', publicacion().idPublicacion, 'editar']"><i class="bi bi-pencil me-2"></i>Editar</a></li>
             }
-            <li><a class="dropdown-item" [routerLink]="['/categoria', p().genero]"><i class="bi bi-tag me-2"></i>Más de {{ genero()?.nombre }}</a></li>
+            <li><a class="dropdown-item" [routerLink]="['/categoria', publicacion().genero]"><i class="bi bi-tag me-2"></i>Más de {{ genero()?.nombre }}</a></li>
           </ul>
         </div>
       </div>
 
-      <p class="extracto mb-3">{{ p().resena }}</p>
+      <p class="extracto mb-3">{{ publicacion().resena }}</p>
 
-      <a [routerLink]="['/resenas', p().idPublicacion]" class="d-block mb-3" tabindex="-1" aria-hidden="true">
-        <app-portada [titulo]="p().titulo" [autor]="p().autor" [genero]="p().genero" />
+      <a [routerLink]="['/resenas', publicacion().idPublicacion]" class="d-block mb-3" tabindex="-1" aria-hidden="true">
+        <app-portada [titulo]="publicacion().titulo" [autor]="publicacion().autor" [genero]="publicacion().genero" />
       </a>
 
       <div class="d-flex flex-wrap align-items-center gap-2 small">
-        <a [routerLink]="['/categoria', p().genero]" class="badge rounded-pill text-bg-light border text-decoration-none">
+        <a [routerLink]="['/categoria', publicacion().genero]" class="badge rounded-pill text-bg-light border text-decoration-none">
           <i class="bi {{ genero()?.icono }} me-1"></i>{{ genero()?.nombre }}
         </a>
-        <span class="texto-suave"><i class="bi bi-calendar3 me-1"></i>Publicado en {{ p().anioPublicacionLibro }}</span>
-        <a [routerLink]="['/resenas', p().idPublicacion]" class="ms-auto fw-semibold text-decoration-none">
+        <span class="texto-suave"><i class="bi bi-calendar3 me-1"></i>Publicado en {{ publicacion().anioPublicacionLibro }}</span>
+        <a [routerLink]="['/resenas', publicacion().idPublicacion]" class="ms-auto fw-semibold text-decoration-none">
           Leer y comentar <i class="bi bi-arrow-right"></i>
         </a>
       </div>
@@ -67,7 +67,7 @@ import { TiempoRelativoPipe } from '../../../shared/tiempo-relativo.pipe';
 })
 export class PublicacionCardComponent {
   private readonly auth = inject(AuthService);
-  readonly p = input.required<Publicacion>({ alias: 'publicacion' });
-  readonly genero = computed(() => infoGenero(this.p().genero));
-  readonly esAutor = computed(() => this.auth.usuario()?.id === this.p().usuarioId);
+  readonly publicacion = input.required<Publicacion>();
+  readonly genero = computed(() => infoGenero(this.publicacion().genero));
+  readonly esAutor = computed(() => this.auth.usuario()?.id === this.publicacion().usuarioId);
 }

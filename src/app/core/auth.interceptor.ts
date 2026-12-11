@@ -23,7 +23,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const esLogin = req.url.startsWith('/auth/');
       if (error instanceof HttpErrorResponse && error.status === 401 && token && !esLogin) {
         auth.logout();
-        router.navigate(['/login'], { queryParams: { returnUrl: router.url, sesion: 'expirada' } });
+        void router.navigate(['/login'], { queryParams: { returnUrl: router.url, sesion: 'expirada' } });
       }
       return throwError(() => error);
     })
