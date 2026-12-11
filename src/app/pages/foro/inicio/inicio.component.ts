@@ -48,6 +48,6 @@ export class InicioComponent {
   }
 
   limpiarBusqueda(): void {
-    this.router.navigate(['/']);
+    void this.router.navigate(['/']);
   }
 }

@@ -8,7 +8,7 @@ import { infoGenero } from '../models/genero';
   template: `
     <div class="portada" [class.mini]="mini()" [style.background]="fondo()" role="img"
          [attr.aria-label]="'Portada de ' + titulo()">
-      <i class="bi {{ genero()?.icono ?? 'bi-book' }} icono"></i>
+      <i class="bi {{ datosGenero()?.icono ?? 'bi-book' }} icono"></i>
       <div class="titulo">{{ titulo() }}</div>
       @if (!mini()) {
         <div class="autor">{{ autor() }}</div>
@@ -32,12 +32,12 @@ import { infoGenero } from '../models/genero';
 export class PortadaComponent {
   readonly titulo = input.required<string>();
   readonly autor = input('');
-  readonly codigoGenero = input<string>('', { alias: 'genero' });
+  readonly genero = input<string>('');
   readonly mini = input(false);
 
-  readonly genero = computed(() => infoGenero(this.codigoGenero()));
+  readonly datosGenero = computed(() => infoGenero(this.genero()));
   readonly fondo = computed(() => {
-    const color = this.genero()?.color ?? '#2c6e91';
+    const color = this.datosGenero()?.color ?? '#2c6e91';
     return `linear-gradient(135deg, ${color} 0%, ${color}cc 60%, #1e2833 140%)`;
   });
 }

@@ -92,7 +92,7 @@ export class UsuarioFormComponent {
     peticion.subscribe({
       next: usuario => {
         this.auth.actualizarUsuario(usuario);
-        this.router.navigate(['/admin/usuarios']);
+        void this.router.navigate(['/admin/usuarios']);
       },
       error: (err: unknown) => {
         this.guardando.set(false);

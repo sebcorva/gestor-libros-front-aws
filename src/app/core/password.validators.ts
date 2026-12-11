@@ -37,7 +37,8 @@ export function coincide(campo: string, confirmar: string): ValidatorFn {
       delete errores['noCoincide'];
     }
     copia.setErrors(Object.keys(errores).length ? errores : null);
-    return null;
+    // El mensaje se muestra en `confirmar`; el grupo tambien queda invalido mientras no coincidan
+    return errores['noCoincide'] ? { noCoincide: true } : null;
   };
 }
 
