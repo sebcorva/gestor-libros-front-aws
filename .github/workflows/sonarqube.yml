@@ -1,0 +1,71 @@
+# Basado en .github/workflows/sonarqube.yml de cvalverd/pet-app-angular21.
+# Ejecuta los tests con cobertura (Vitest, sin Docker) y envia el codigo y el lcov a SonarQube Cloud.
+name: SonarQube
+
+on:
+  # En main lo llama publish-ecr.yml: el despliegue espera (y se bloquea) segun el quality gate.
+  workflow_call:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tests, cobertura y analisis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LCOV_REPORT: coverage/gestor-libros-front/lcov.info
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 
+
+      - name: Instalar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+
+      # Falla si la cobertura de lineas baja del 80% (coverageThresholds en angular.json)
+      - name: Tests unitarios con cobertura
+        run: npm test -- --watch=false --coverage
+
+      - name: Verificar que existe el reporte de cobertura
+        shell: bash
+        run: |
+          if [[ ! -f "$LCOV_REPORT" ]]; then
+            echo "::error::No se encontro $LCOV_REPORT. Reportes generados:"
+            find coverage -name 'lcov.info' -print || true
+            exit 1
+          fi
+
+      - name: Cache de SonarQube
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      # coverage.exclusions: archivos de arranque y configuracion (sin logica que probar)
+      - name: Analisis en SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=sebcorva
+            -Dsonar.projectKey=sebcorva_gestor-libros-front-aws
+            -Dsonar.sources=src
+            -Dsonar.tests=src
+            -Dsonar.exclusions=**/*.spec.ts,src/app/testing/**
+            -Dsonar.test.inclusions=**/*.spec.ts,src/app/testing/**
+            -Dsonar.coverage.exclusions=src/*.ts,src/app/app.config*.ts,src/app/app.routes*.ts
+            -Dsonar.javascript.lcov.reportPaths=${{ env.LCOV_REPORT }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
